@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TitipJual – Jual Beli Barang Bekas Antarmahasiswa</title>
+<style>
+:root{--b:#1877f2;--bg:#f0f2f5;--c:#fff;--t:#050505;--m:#65676b;--l:#dddfe2;--ok:#31a24c;--no:#e41e3f}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--t)}
+header{position:sticky;top:0;z-index:5;background:var(--c);border-bottom:1px solid var(--l);display:flex;gap:10px;align-items:center;padding:8px 14px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;color:var(--b);cursor:pointer}
+header input{flex:1;min-width:160px;border:0;background:var(--bg);border-radius:20px;padding:9px 14px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:0;background:var(--b);color:#fff;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+.btn.g{background:#e4e6eb;color:var(--t)}.btn.r{background:var(--no)}.btn.s{padding:5px 10px;font-size:13px}
+.demo{background:#fff3cd;padding:6px 14px;font-size:13px}
+.lay{display:grid;grid-template-columns:270px 1fr;gap:16px;padding:16px;max-width:1300px;margin:auto}
+aside,.box{background:var(--c);border-radius:10px;padding:14px;box-shadow:0 1px 2px #0002}
+aside h4{margin:12px 0 6px}aside select,aside input,.f input,.f select,.f textarea{width:100%;padding:8px;border:1px solid var(--l);border-radius:8px;margin:3px 0;font:inherit}
+.chip{display:block;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:8px;cursor:pointer;font:inherit}
+.chip.on,.chip:hover{background:#e7f3ff;color:var(--b);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.card{background:var(--c);border-radius:10px;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px #0002}
+.im{aspect-ratio:1;background:#e4e6eb;display:grid;place-items:center;font-size:56px;position:relative}.im img{width:100%;height:100%;object-fit:cover}
+.sold,.feat{position:absolute;left:8px;font-size:12px;padding:3px 8px;border-radius:6px;color:#fff}.sold{top:8px;background:var(--no)}.feat{bottom:8px;background:#f7b928;color:#000}
+.cb{padding:10px}.pr{font-weight:700;font-size:17px}small,.mut{color:var(--m)}
+.tag{display:inline-block;font-size:12px;background:#e4e6eb;border-radius:6px;padding:2px 7px;margin:4px 4px 0 0}.tag.ok{background:#dff3e4;color:var(--ok)}.tag.no{background:#fde4e8;color:var(--no)}
+.ov{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:20;padding:10px;overflow:auto}
+.mb{background:var(--c);border-radius:12px;padding:18px;width:100%;max-width:560px;max-height:92vh;overflow:auto;position:relative}
+.x{position:absolute;right:10px;top:10px;border:0;background:#e4e6eb;border-radius:50%;width:30px;height:30px;cursor:pointer}
+.mb img.big{width:100%;max-height:320px;object-fit:cover;border-radius:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.it{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--l);flex-wrap:wrap}.it>div:nth-child(2){flex:1;min-width:150px}
+.th{width:54px;height:54px;border-radius:8px;background:#e4e6eb;display:grid;place-items:center;overflow:hidden;font-size:26px}.th img{width:100%;height:100%;object-fit:cover}
+#chatbox{height:260px;overflow:auto;background:var(--bg);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:80%;padding:7px 11px;border-radius:14px;background:#fff}.msg.me{align-self:flex-end;background:var(--b);color:#fff}
+.page{max-width:1000px;margin:16px auto;padding:0 14px;display:grid;gap:14px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--l);text-align:left;font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+details{border-bottom:1px solid var(--l);padding:8px 0}summary{cursor:pointer;font-weight:600}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:8px;z-index:50;display:none}
+footer{text-align:center;color:var(--m);padding:20px;font-size:13px}
+@media(max-width:760px){.lay{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="modal"></div><div id="toast"></div>
+<script type="module">
+/* ================= KONFIGURASI =================
+ Isi FIREBASE_CONFIG agar katalog & akun dipakai bersama semua pengunjung/perangkat (real-time).
+ Jika dikosongkan, web berjalan MODE DEMO (data hanya tersimpan di browser sendiri).
+ Aturan Firestore minimal: allow read: if true; allow write: if request.auth != null;
+ (users/items/orders dst. sebaiknya diperketat sebelum dipakai publik.) */
+const FIREBASE_CONFIG={apiKey:"",authDomain:"",projectId:"",appId:""};
+const ADMIN_EMAILS=["admin@kampus.ac.id"];          // akun admin moderasi
+const KOMISI=0.05, BIAYA_ADMIN=1000, HARGA_SOROTAN=5000, GATEWAY=0.02;
+
+/* ================= DATA ================= */
+const CATS={
+ 'Buku Kuliah':{i:'📚',ex:'Buku paket/referensi, diktat, modul praktikum, buku catatan kuliah'},
+ 'Alat Tulis':{i:'✏️',ex:'Kalkulator ilmiah, drawing pen/penggaris teknik, binder, highlighter, stapler'},
+ 'Charger & Aksesori Elektronik':{i:'🔌',ex:'Charger laptop/HP, kabel data/HDMI, power bank, mouse, earphone, cooling pad'},
+ 'Kos-kosan & Perlengkapan Kamar':{i:'🛏️',ex:'Kipas angin, cermin, rak serbaguna, gantungan baju, jemuran lipat, bantal/sprei, lampu belajar'}};
+const CONDS=['Seperti Baru','Layak Pakai Baik','Ada Minus'];
+const MEET=['Perpustakaan Kampus','Kantin Pusat','Gerbang Utama','Masjid/Musala Kampus','Lobi Fakultas','Titik kumpul komunitas kos'];
+const KOMUNITAS=['BEM','Himpunan Mahasiswa','Grup Angkatan','Asrama','Kawasan Kos','Fakultas Teknik','Fakultas Ekonomi','Fakultas Hukum','Fakultas Kedokteran','Fakultas MIPA','Fakultas Keguruan'];
+const ONLINE=!!FIREBASE_CONFIG.apiKey;
+const bus=new EventTarget();
+const LS={get:c=>JSON.parse(localStorage.getItem('tj_'+c)||'[]'),set:(c,v)=>{localStorage.setItem('tj_'+c,JSON.stringify(v));bus.dispatchEvent(new Event(c))}};
+let sub,add,upd,put,auth;
+if(ONLINE){
+ const B='https://www.gstatic.com/firebasejs/10.12.2/';
+ const [a,f,u]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js'),import(B+'firebase-auth.js')]);
+ const app=a.initializeApp(FIREBASE_CONFIG),fs=f.getFirestore(app),au=u.getAuth(app);
+ sub=(c,cb)=>f.onSnapshot(f.collection(fs,c),s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))));
+ add=async(c,o)=>(await f.addDoc(f.collection(fs,c),o)).id;
+ upd=(c,id,p)=>f.updateDoc(f.doc(fs,c,id),p);
+ put=(c,id,o)=>f.setDoc(f.doc(fs,c,id),o,{merge:true});
+ auth={on:cb=>u.onAuthStateChanged(au,x=>cb(x&&{uid:x.uid,email:x.email,verified:x.emailVerified})),
+  reg:async(e,p)=>{const r=await u.createUserWithEmailAndPassword(au,e,p);await u.sendEmailVerification(r.user);return r.user.uid},
+  login:(e,p)=>u.signInWithEmailAndPassword(au,e,p),out:()=>u.signOut(au),
+  resend:()=>u.sendEmailVerification(au.currentUser)};
+}else{
+ let authCb=()=>{};
+ const sess=s=>{s?localStorage.setItem('tj_sess',JSON.stringify(s)):localStorage.removeItem('tj_sess');authCb(s)};
+ sub=(c,cb)=>{const h=()=>cb(LS.get(c));bus.addEventListener(c,h);addEventListener('storage',h);h()};
+ add=async(c,o)=>{const id='i'+Date.now()+Math.random().toString(36).slice(2,6);LS.set(c,[...LS.get(c),{id,...o}]);return id};
+ upd=async(c,id,p)=>LS.set(c,LS.get(c).map(x=>x.id==id?{...x,...p}:x));
+ put=async(c,id,o)=>{const a=LS.get(c);LS.set(c,a.some(x=>x.id==id)?a.map(x=>x.id==id?{...x,...o}:x):[...a,{id,...o}])};
+ auth={on:cb=>{authCb=cb;cb(JSON.parse(localStorage.getItem('tj_sess')||'null'))},
+  reg:async(e,p)=>{if(LS.get('accts').some(a=>a.id==e))throw Error('Email sudah terdaftar');await put('accts',e,{pass:p});sess({uid:e,email:e,verified:true});return e},
+  login:async(e,p)=>{if(!LS.get('accts').some(a=>a.id==e&&a.pass==p))throw Error('Email atau kata sandi salah');sess({uid:e,email:e,verified:true})},
+  out:()=>sess(null),resend:async()=>{}};
+}
+
+/* ================= STATE & HELPER ================= */
+const S={items:[],orders:[],reviews:[],reports:[],logs:[],users:[],messages:[],revenue:[],fb:null,me:null,page:'home',tab:'barang',chat:null,
+ f:{q:'',cat:'',cond:'',stat:'Tersedia',loc:'',min:'',max:'',sort:'new'}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const ago=t=>{const m=(Date.now()-t)/6e4;return m<1?'baru saja':m<60?Math.floor(m)+' mnt lalu':m<1440?Math.floor(m/60)+' jam lalu':Math.floor(m/1440)+' hari lalu'};
+const U=id=>S.users.find(u=>u.id==id)||{};
+const isAdmin=()=>S.me&&S.me.admin;
+const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const badge=id=>U(id).ok?'<span class="tag ok">✔ Terverifikasi</span>':'<span class="tag">Belum verifikasi</span>';
+const rating=id=>{const r=S.reviews.filter(x=>x.sellerId==id);return r.length?{avg:(r.reduce((a,x)=>a+x.rating,0)/r.length).toFixed(1),n:r.length}:null};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)};
+const val=id=>($('#'+id)||{}).value;
+const modal=h=>{$('#modal').innerHTML=`<div class="ov" onclick="if(event.target==this)A.close()"><div class="mb">${h}<button class="x" onclick="A.close()">✕</button></div></div>`};
+const shrink=f=>new Promise(r=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.6))};im.src=URL.createObjectURL(f)});
+const need=(v=true)=>{if(!S.me){A.auth();return false}if(v&&!S.me.verified){toast('Verifikasi akun mahasiswa (email .ac.id) dulu agar bisa bertransaksi.');return false}return true};
+const logStatus=(i,to)=>add('logs',{itemId:i.id,title:i.title,from:i.status,to,by:S.me.name,ts:Date.now()});
+
+function calcMe(){
+ if(!S.fb){S.me=null;return}
+ const p=U(S.fb.uid);
+ S.me={uid:S.fb.uid,email:S.fb.email,name:p.name||S.fb.email.split('@')[0],campus:p.campus||'',nim:p.nim||'',verified:!!(S.fb.verified||p.ok),admin:ADMIN_EMAILS.includes(S.fb.email)};
+}
+
+/* ================= RENDER ================= */
+function render(){
+ calcMe();const m=S.me,a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;
+ $('#app').innerHTML=`${ONLINE?'':'<div class="demo">⚠ Mode Demo: data hanya tersimpan di browser ini. Isi FIREBASE_CONFIG di index.html agar katalog &amp; akun bisa dipakai semua orang.</div>'}
+ <header><span class="logo" onclick="A.go('home')">🛍 TitipJual</span>
+ <input id="sq" placeholder="Cari barang bekas kampus…" value="${esc(S.f.q)}" oninput="A.q(this.value)">
+ <nav><button class="btn g" onclick="A.go('home')">Beranda</button><button class="btn g" onclick="A.go('tentang')">Tentang</button><button class="btn g" onclick="A.go('bantuan')">Bantuan</button>
+ ${m?`<button class="btn g" onclick="A.go('akun')">👤 ${esc(m.name)}</button>${m.admin?'<button class="btn g" onclick="A.go(\'admin\')">🛡 Admin</button>':''}<button class="btn g" onclick="A.logout()">Keluar</button>`:'<button class="btn g" onclick="A.auth()">Masuk / Daftar</button>'}
+ <button class="btn" onclick="A.sell()">+ Jual Barang</button></nav></header>
+ ${({home,akun,bantuan,admin,tentang})[S.page]()}
+ <footer>© TitipJual · Platform jual-beli barang bekas layak pakai antarmahasiswa · ● Status Tersedia/Terjual real-time</footer>`;
+ if(id&&$('#'+id)){$('#'+id).focus();try{$('#'+id).setSelectionRange(pos,pos)}catch(e){}}
+ renderChat();
+}
+const feed=()=>{const e=$('#feed');if(e)e.innerHTML=feedHtml()};
+
+function feedHtml(){
+ const f=S.f,q=f.q.toLowerCase(),l=f.loc.toLowerCase(),now=Date.now();
+ let a=S.items.filter(i=>!i.del&&(!i.hidden||isAdmin())&&(!f.stat||i.status==f.stat)&&(!f.cat||i.cat==f.cat)&&(!f.cond||i.cond==f.cond)
+  &&(!q||(i.title+i.desc+i.loc+i.cat).toLowerCase().includes(q))&&(!l||(i.loc+' '+i.fak).toLowerCase().includes(l))
+  &&(!f.min||i.price>=+f.min)&&(!f.max||i.price<=+f.max));
+ a.sort((x,y)=>(f.sort=='low'?x.price-y.price:f.sort=='high'?y.price-x.price:y.ts-x.ts));
+ a.sort((x,y)=>((y.feat>now&&y.status=='Tersedia')-(x.feat>now&&x.status=='Tersedia')));
+ return a.length?a.map(card).join(''):'<div class="box">Belum ada barang yang cocok. Jadilah yang pertama menitipjualkan barangmu! 🙂</div>';
+}
+function card(i){
+ const ft=i.feat>Date.now()&&i.status=='Tersedia';
+ return `<div class="card" onclick="A.item('${i.id}')"><div class="im">${i.img?`<img src="${i.img}" alt="">`:`<span>${CATS[i.cat]?.i||'📦'}</span>`}${i.status=='Terjual'?'<b class="sold">TERJUAL</b>':''}${ft?'<b class="feat">⭐ Sorotan</b>':''}</div>
+ <div class="cb"><div class="pr">${rp(i.price)}</div><div>${esc(i.title)}</div><small>📍 ${esc(i.loc)} · ${ago(i.ts)}</small>
+ <div><span class="tag">${esc(i.cond)}</span><span class="tag ${i.status=='Tersedia'?'ok':'no'}">${i.status}</span>${i.hidden?'<span class="tag no">Disembunyikan</span>':''}</div></div></div>`;
+}
+
+function home(){
+ const f=S.f,o=(v,t,k)=>`<button class="chip ${f[k]==v?'on':''}" onclick="A.fs('${k}','${v}')">${t}</button>`;
+ return `<div class="lay"><aside>
+ <h4>Status Barang</h4>${o('Tersedia','✅ Tersedia','stat')}${o('Terjual','🔴 Riwayat Terjual','stat')}${o('','Semua','stat')}
+ <h4>Kategori</h4>${o('','Semua kategori','cat')}${Object.keys(CATS).map(c=>`<button title="${esc(CATS[c].ex)}" class="chip ${f.cat==c?'on':''}" onclick="A.fs('cat','${esc(c)}')">${CATS[c].i} ${c}</button>`).join('')}
+ <h4>Tingkat Kelayakan</h4><select onchange="A.fs('cond',this.value)"><option value="">Semua kondisi</option>${CONDS.map(c=>`<option ${f.cond==c?'selected':''}>${c}</option>`).join('')}</select>
+ <h4>Harga (Rp)</h4><div class="row"><input type="number" placeholder="Min" value="${f.min}" oninput="A.fq('min',this.value)" style="width:48%"><input type="number" placeholder="Maks" value="${f.max}" oninput="A.fq('max',this.value)" style="width:48%"></div>
+ <h4>Lokasi / Komunitas</h4><input list="kom" id="lc" placeholder="Fakultas, kos, himpunan…" value="${esc(f.loc)}" oninput="A.fq('loc',this.value)">
+ <datalist id="kom">${[...MEET,...KOMUNITAS].map(x=>`<option>${x}</option>`).join('')}</datalist>
+ <h4>Urutkan</h4><select onchange="A.fs('sort',this.value)"><option value="new">Terbaru</option><option value="low" ${f.sort=='low'?'selected':''}>Harga terendah</option><option value="high" ${f.sort=='high'?'selected':''}>Harga tertinggi</option></select>
+ </aside><section><div class="box" style="margin-bottom:14px"><b>Barang bekas layak pakai, harga hemat, dekat kampus.</b><br><small>Harga terjangkau · Kondisi barang jelas · Lokasi sekitar kampus · Status Tersedia/Terjual real-time · Penjual terverifikasi mahasiswa</small></div>
+ <div id="feed" class="grid">${feedHtml()}</div></section></div>`;
+}
+
+function akun(){
+ const m=S.me;if(!m)return `<div class="page"><div class="box">Masuk dulu untuk melihat akunmu. <button class="btn" onclick="A.auth()">Masuk / Daftar</button></div></div>`;
+ const t=S.tab,tb=(k,n)=>`<button class="btn ${t==k?'':'g'}" onclick="A.tab('${k}')">${n}</button>`;
+ const mine=S.items.filter(i=>i.sellerId==m.uid&&!i.del),sold=mine.filter(i=>i.status=='Terjual'),r=rating(m.uid);
+ let body='';
+ if(t=='barang')body=`<p>Riwayat penjualan: <b>${sold.length}</b> barang terjual · ${rp(sold.reduce((s,i)=>s+i.price,0))}</p>`+(mine.map(i=>`<div class="it"><div class="th">${i.img?`<img src="${i.img}">`:CATS[i.cat]?.i}</div><div><b>${esc(i.title)}</b><br>${rp(i.price)} · <span class="tag ${i.status=='Tersedia'?'ok':'no'}">${i.status}</span>${i.feat>Date.now()?'<span class="tag">⭐ Sorotan</span>':''}</div>
+  <button class="btn s g" onclick="A.toggle('${i.id}')">${i.status=='Tersedia'?'Tandai Terjual':'Tandai Tersedia'}</button><button class="btn s g" onclick="A.promo('${i.id}')">⭐ Sorotkan</button><button class="btn s r" onclick="A.del('${i.id}')">Hapus</button></div>`).join('')||'<p class="mut">Belum ada barang. Klik “+ Jual Barang”.</p>');
+ if(t=='pesanan'){const os=S.orders.filter(o=>o.buyerId==m.uid||o.sellerId==m.uid).sort((a,b)=>b.ts-a.ts);
+  body=os.map(o=>{const sel=o.sellerId==m.uid,rv=S.reviews.some(x=>x.orderId==o.id);
+   return `<div class="it"><div><b>${esc(o.title)}</b><br><small>${sel?'Pembeli: '+esc(o.buyerName):'Penjual: '+esc(U(o.sellerId).name)} · ${esc(o.method)}${o.meet?' · 📍'+esc(o.meet):''} · ${ago(o.ts)}</small></div><div><b>${rp(o.price)}</b><br><span class="tag">${o.status}</span></div>
+   ${sel&&o.status=='Menunggu Konfirmasi'?`<button class="btn s" onclick="A.confirm('${o.id}')">Konfirmasi &amp; Terjual</button>`:''}
+   ${!sel&&o.status=='Dana Ditahan'?`<button class="btn s" onclick="A.received('${o.id}')">Barang Diterima</button>`:''}
+   ${o.status=='Menunggu Konfirmasi'?`<button class="btn s g" onclick="A.cancel('${o.id}')">Batalkan</button>`:''}
+   ${!sel&&o.status=='Selesai'&&!rv?`<button class="btn s" onclick="A.rev('${o.id}')">★ Beri Ulasan</button>`:''}
+   ${o.status!='Dibatalkan'?`<button class="btn s g" onclick="A.report('${o.itemId}','${o.id}')">Laporkan</button>`:''}</div>`}).join('')||'<p class="mut">Belum ada pesanan/riwayat transaksi.</p>'}
+ if(t=='chat'){const th={};S.messages.filter(x=>x.sellerId==m.uid||x.buyerId==m.uid).sort((a,b)=>a.ts-b.ts).forEach(x=>th[x.thread]=x);
+  body=Object.values(th).map(x=>`<div class="it"><div><b>${esc(x.itemTitle)}</b><br><small>${x.sellerId==m.uid?'Pembeli: '+esc(x.buyerName):'Penjual: '+esc(U(x.sellerId).name)} · ${esc(x.text).slice(0,60)}</small></div><button class="btn s" onclick="A.chat('${x.itemId}','${x.buyerId}')">Buka Chat</button></div>`).join('')||'<p class="mut">Belum ada percakapan.</p>'}
+ if(t=='ulasan'){const g=S.reviews.filter(x=>x.sellerId==m.uid);body=(r?`<p>Rating rata-rata: <b>${r.avg}</b> ★ (${r.n} ulasan)</p>`:'')+(g.map(x=>`<div class="it"><div><b>${stars(x.rating)}</b> ${esc(x.fromName)}<br>${esc(x.text)}</div></div>`).join('')||'<p class="mut">Belum ada ulasan.</p>')}
+ return `<div class="page"><div class="box"><h3 style="margin:0">${esc(m.name)} ${m.verified?'<span class="tag ok">✔ Akun Mahasiswa Terverifikasi</span>':'<span class="tag no">Belum terverifikasi</span>'}</h3>
+  <small>${esc(m.email)} · ${esc(m.campus)} ${m.nim?'· NIM '+esc(m.nim):''}</small>${m.verified?'':'<p>Cek email kampusmu untuk tautan verifikasi. <button class="btn s" onclick="A.resend()">Kirim ulang</button></p>'}
+  <p class="mut" style="margin-bottom:0">Satu akun bisa menjadi penjual sekaligus pembeli.</p></div>
+  <div class="box"><div class="tabs">${tb('barang','Barang Saya')}${tb('pesanan','Pesanan & Riwayat')}${tb('chat','Chat')}${tb('ulasan','Ulasan')}</div>${body}</div></div>`;
+}
+
+function bantuan(){
+ const m=S.me,my=m?S.reports.filter(r=>r.from==m.uid):[];
+ return `<div class="page"><div class="box"><h3>Pusat Bantuan</h3>
+ <details><summary>Bagaimana cara menjual barang?</summary>Masuk dengan email kampus (.ac.id), klik “+ Jual Barang”, pilih kategori &amp; kondisi, isi harga dan lokasi, lalu terbitkan. Saat laku, tandai Terjual.</details>
+ <details><summary>Bagaimana cara membeli dengan aman?</summary>Cek status Tersedia, kondisi, rating &amp; verifikasi penjual. Tawar lewat chat, lalu pilih COD di titik temu kampus atau Rekening Bersama (dana ditahan sampai barang diterima).</details>
+ <details><summary>Berapa biaya di TitipJual?</summary>Komisi ${KOMISI*100}% dari harga jual untuk transaksi berhasil, biaya layanan ${rp(BIAYA_ADMIN)} per transaksi, dan fitur Sorotan opsional ${rp(HARGA_SOROTAN)}/7 hari. Memasang iklan gratis.</details>
+ <details><summary>Barang tidak sesuai deskripsi?</summary>Kirim pengaduan di bawah atau tombol “Laporkan” pada pesanan. Admin akan menangani sengketa kondisi barang.</details></div>
+ <div class="box f"><h3>Kirim Pengaduan</h3><select id="rt"><option>Kondisi barang tidak sesuai</option><option>Dugaan penipuan</option><option>Kendala transaksi/pembayaran</option><option>Lainnya</option></select><textarea id="rx" rows="3" placeholder="Jelaskan masalahmu…"></textarea><button class="btn" onclick="A.sendReport('','')">Kirim</button></div>
+ ${my.length?`<div class="box"><h3>Pengaduan Saya</h3>${my.map(r=>`<div class="it"><div><b>${esc(r.type)}</b><br>${esc(r.text)}${r.reply?`<br><i>Balasan admin: ${esc(r.reply)}</i>`:''}</div><span class="tag">${r.status}</span></div>`).join('')}</div>`:''}</div>`;
+}
+
+function admin(){
+ if(!isAdmin())return '<div class="page"><div class="box">Halaman khusus admin.</div></div>';
+ const rv=t=>S.revenue.filter(r=>r.type==t).reduce((s,r)=>s+r.amount,0),done=S.orders.filter(o=>o.status=='Selesai'),gmv=done.reduce((s,o)=>s+o.price,0);
+ const tot=rv('Komisi')+rv('Biaya Layanan')+rv('Sorotan'),gw=Math.round((gmv+done.length*BIAYA_ADMIN)*GATEWAY);
+ return `<div class="page"><div class="box"><h3>Dasbor Admin</h3><div class="cols">
+ <div>Pengguna: <b>${S.users.length}</b> (terverifikasi ${S.users.filter(u=>u.ok).length})</div><div>Barang Tersedia: <b>${S.items.filter(i=>i.status=='Tersedia'&&!i.del).length}</b> · Terjual: <b>${S.items.filter(i=>i.status=='Terjual').length}</b></div><div>Transaksi selesai: <b>${done.length}</b> · Nilai: <b>${rp(gmv)}</b></div></div></div>
+ <div class="box"><h3>Arus Pendapatan</h3><table><tr><td>Komisi transaksi berhasil (${KOMISI*100}%)</td><td>${rp(rv('Komisi'))}</td></tr><tr><td>Biaya layanan/admin</td><td>${rp(rv('Biaya Layanan'))}</td></tr><tr><td>Fitur Sorotan (Featured Listing)</td><td>${rp(rv('Sorotan'))}</td></tr><tr><th>Total</th><th>${rp(tot)}</th></tr></table></div>
+ <div class="box"><h3>Struktur Biaya</h3><p><b>Tetap:</b> pengembangan &amp; pemeliharaan platform, server/domain, operasional tim &amp; layanan pelanggan.<br><b>Variabel (estimasi):</b> payment gateway ${GATEWAY*100}% = ${rp(gw)}; penyimpanan media/notifikasi &amp; kampanye promosi musiman.<br><b>Estimasi sisa pendapatan variabel:</b> ${rp(tot-gw)}</p></div>
+ <div class="box"><h3>Moderasi Barang</h3>${S.items.filter(i=>!i.del).map(i=>`<div class="it"><div><b>${esc(i.title)}</b><br><small>${esc(i.sellerName)} · ${i.status}</small></div><button class="btn s ${i.hidden?'':'r'}" onclick="A.hide('${i.id}',${!i.hidden})">${i.hidden?'Tampilkan':'Sembunyikan'}</button></div>`).join('')||'<p class="mut">Kosong.</p>'}</div>
+ <div class="box"><h3>Verifikasi Akun</h3>${S.users.map(u=>`<div class="it"><div><b>${esc(u.name)}</b> <small>${esc(u.email)} · ${esc(u.campus)} ${esc(u.nim)}</small></div>${u.ok?'<span class="tag ok">Terverifikasi</span>':`<button class="btn s" onclick="A.verify('${u.id}')">Verifikasi</button>`}</div>`).join('')}</div>
+ <div class="box"><h3>Sengketa &amp; Pengaduan</h3>${S.reports.sort((a,b)=>b.ts-a.ts).map(r=>`<div class="it"><div><b>${esc(r.type)}</b> — ${esc(r.fromName)}<br>${esc(r.text)}${r.reply?`<br><i>${esc(r.reply)}</i>`:''}</div><span class="tag">${r.status}</span><button class="btn s" onclick="A.answer('${r.id}')">Tanggapi</button></div>`).join('')||'<p class="mut">Tidak ada pengaduan.</p>'}</div>
+ <div class="box"><h3>Log Perubahan Status Barang</h3><table>${S.logs.sort((a,b)=>b.ts-a.ts).slice(0,50).map(l=>`<tr><td>${esc(l.title)}</td><td>${l.from} → <b>${l.to}</b></td><td>${esc(l.by)}</td><td>${ago(l.ts)}</td></tr>`).join('')}</table></div></div>`;
+}
+
+function tentang(){
+ const c=(t,b)=>`<div class="box"><b>${t}</b><br>${b}</div>`;
+ return `<div class="page"><div class="box"><h2 style="margin-top:0">Tentang TitipJual</h2>TitipJual adalah platform digital jual-beli barang bekas layak pakai antarmahasiswa yang mempertemukan mahasiswa penjual (melepas barang tak terpakai, pindah kos, lulus) dengan mahasiswa pembeli yang butuh barang fungsional berharga hemat — dengan transparansi kategori barang dan status <b>Tersedia</b>/<b>Terjual</b> real-time.</div>
+ <div class="cols">${c('Proposisi Nilai — Pembeli','Barang layak pakai harga terjangkau, informasi kondisi jelas, lokasi sekitar kampus, dan kepastian stok lewat status Tersedia/Terjual sebelum menghubungi penjual.')}
+ ${c('Proposisi Nilai — Penjual','Ubah barang tak terpakai jadi dana segar dengan pencatuman cepat dan status yang mudah diubah menjadi Terjual.')}
+ ${c('Daya Tarik Utama','Kurasi kategori relevan kehidupan kampus, tingkat kelayakan (Seperti Baru, Layak Pakai Baik, Ada Minus), dan status Tersedia/Terjual yang menjaga akurasi katalog.')}
+ ${c('Customer Segments','Penjual: mahasiswa dengan barang bekas layak pakai. Pembeli: mahasiswa baru, perantau/anak kos, mahasiswa aktif berhemat. Satu pengguna dapat berperan ganda.')}
+ ${c('Channels','Platform web TitipJual; media sosial kampus (Instagram, TikTok, WhatsApp/Telegram); komunitas, BEM/Himpunan &amp; grup angkatan.')}
+ ${c('Customer Relationships','Verifikasi akun mahasiswa; indikator status &amp; riwayat transaksi; chat &amp; negosiasi (COD di kampus); ulasan, rating &amp; pusat bantuan.')}
+ ${c('Revenue Streams','Komisi transaksi berhasil; biaya layanan/admin; fitur Sorotan (Featured Listing).')}
+ ${c('Key Activities','Pengembangan platform (pencarian, filter, status); moderasi &amp; verifikasi; pemesanan/pembayaran &amp; konfirmasi hingga Terjual; penanganan sengketa; pemasaran kampus.')}
+ ${c('Key Resources','Website &amp; database pengguna, katalog, log status; server, hosting, domain, keamanan, pembayaran digital; tim pengembang, admin moderasi, customer service.')}
+ ${c('Key Partners','Payment gateway; penyedia cloud &amp; keamanan; organisasi mahasiswa &amp; komunitas kos (titik serah terima aman).')}
+ ${c('Cost Structure','Tetap: pengembangan, server/domain, operasional tim. Variabel: biaya gateway per transaksi, penyimpanan media/notifikasi, kampanye musiman.')}</div>
+ <div class="box"><h3 style="margin-top:0">Kategori Barang</h3><table>${Object.keys(CATS).map(k=>`<tr><td><b>${CATS[k].i} ${k}</b></td><td>${CATS[k].ex}</td><td>Tersedia / Terjual</td></tr>`).join('')}</table></div>
+ <div class="box"><h3 style="margin-top:0">Keunggulan TitipJual</h3><ol><li><b>Harga lebih terjangkau</b> dibanding membeli barang baru.</li><li><b>Informasi barang transparan:</b> foto, harga, dan kondisi terlihat sebelum membeli.</li><li><b>Status barang selalu diperbarui:</b> Tersedia atau sudah Terjual.</li><li><b>Mudah digunakan:</b> penjual dan pembeli berkomunikasi dan bernegosiasi langsung.</li><li><b>Mendukung penggunaan kembali</b> barang layak pakai agar tidak terbuang.</li></ol></div>
+ <div class="box"><h3 style="margin-top:0">Kesimpulan</h3>TitipJual mempertemukan mahasiswa penjual dan pembeli untuk transaksi barang bekas layak pakai berharga terjangkau. Keunggulannya: kategori sesuai kebutuhan mahasiswa, kondisi barang jelas, status ketersediaan real-time, serta kemudahan komunikasi dan negosiasi — memudahkan transaksi, menghemat pengeluaran mahasiswa, dan meningkatkan nilai guna barang yang tak terpakai.</div></div>`;
+}
+
+/* ================= AKSI ================= */
+const A={
+ go(p){S.page=p;render();scrollTo(0,0)},tab(t){S.tab=t;render()},close(){$('#modal').innerHTML='';S.chat=null},
+ fs(k,v){S.f[k]=v;render()},fq(k,v){S.f[k]=v;feed()},
+ q(v){S.f.q=v;if(S.page!='home'){S.page='home';render()}else feed()},
+ async logout(){await auth.out();S.page='home'},
+ auth(){modal(`<div class="f"><h3>Masuk / Daftar Akun Mahasiswa</h3><input id="an" placeholder="Nama lengkap (untuk daftar)"><input id="ak" placeholder="Kampus (untuk daftar)"><input id="ani" placeholder="NIM (untuk daftar)"><input id="ae" type="email" placeholder="Email kampus (…@…ac.id)"><input id="ap" type="password" placeholder="Kata sandi (min. 6 karakter)">
+  <div class="row"><button class="btn" onclick="A.doAuth(false)">Masuk</button><button class="btn g" onclick="A.doAuth(true)">Daftar</button></div><small>Verifikasi akun mahasiswa lewat email kampus mengurangi risiko penipuan.</small></div>`)},
+ async doAuth(reg){
+  const e=val('ae').trim().toLowerCase(),p=val('ap');
+  try{
+   if(reg){const n=val('an').trim(),k=val('ak').trim();if(!n||!k)return toast('Isi nama dan kampus.');if(ONLINE&&!/\.ac\.id$/.test(e))return toast('Gunakan email kampus berakhiran .ac.id');
+    const uid=await auth.reg(e,p);await put('users',uid,{name:n,campus:k,nim:val('ani').trim(),email:e,ok:!ONLINE,ts:Date.now()});toast(ONLINE?'Terdaftar! Cek email kampus untuk verifikasi.':'Terdaftar!')}
+   else await auth.login(e,p);
+   A.close();
+  }catch(x){toast(x.message)}
+ },
+ resend(){auth.resend().then(()=>toast('Email verifikasi dikirim.'))},
+ /* --- jual --- */
+ sell(){if(!need())return;
+  modal(`<div class="f"><h3>Titip Jual Barang</h3><input id="sf" type="file" accept="image/*"><input id="st" placeholder="Nama barang">
+  <select id="sc">${Object.keys(CATS).map(c=>`<option>${c}</option>`).join('')}</select><small id="sh">${CATS[Object.keys(CATS)[0]].ex}</small>
+  <select id="sk">${CONDS.map(c=>`<option>${c}</option>`).join('')}</select><input id="sp" type="number" placeholder="Harga (Rp)"><textarea id="sd" rows="3" placeholder="Deskripsi & kondisi (jelaskan minusnya)"></textarea>
+  <input id="sl" list="mt" placeholder="Lokasi sekitar kampus (COD)"><datalist id="mt">${MEET.map(x=>`<option>${x}</option>`).join('')}</datalist>
+  <input id="sm" list="kom2" placeholder="Fakultas / komunitas / kawasan kos"><datalist id="kom2">${KOMUNITAS.map(x=>`<option>${x}</option>`).join('')}</datalist>
+  <button class="btn" onclick="A.postItem()">Terbitkan</button></div>`);
+  $('#sc').onchange=e=>$('#sh').textContent='Contoh: '+CATS[e.target.value].ex},
+ async postItem(){
+  const t=val('st').trim(),p=+val('sp'),l=val('sl').trim();if(!t||!p||!l)return toast('Nama, harga, dan lokasi wajib diisi.');
+  const f=$('#sf').files[0],img=f?await shrink(f):'';
+  await add('items',{title:t,price:p,cat:val('sc'),cond:val('sk'),desc:val('sd'),loc:l,fak:val('sm'),img,sellerId:S.me.uid,sellerName:S.me.name,status:'Tersedia',feat:0,ts:Date.now()});
+  A.close();toast('Barang terbit & langsung tampil di katalog.')},
+ async toggle(id){const i=S.items.find(x=>x.id==id),to=i.status=='Tersedia'?'Terjual':'Tersedia';await logStatus(i,to);await upd('items',id,{status:to,soldAt:to=='Terjual'?Date.now():0})},
+ async del(id){if(confirm('Hapus barang ini?'))await upd('items',id,{del:true})},
+ promo(id){modal(`<h3>⭐ Sorotkan Barang</h3><p>Tampil di posisi teratas selama 7 hari (cocok menjelang awal semester / musim pindahan kos).</p><p><b>${rp(HARGA_SOROTAN)}</b> <small>(pembayaran via payment gateway — simulasi)</small></p><button class="btn" onclick="A.doPromo('${id}')">Bayar & Aktifkan</button>`)},
+ async doPromo(id){await upd('items',id,{feat:Date.now()+7*864e5});await add('revenue',{type:'Sorotan',amount:HARGA_SOROTAN,ref:id,ts:Date.now()});A.close();toast('Barang disorot 7 hari.')},
+ /* --- detail --- */
+ item(id){
+  const i=S.items.find(x=>x.id==id);if(!i)return;const m=S.me,own=m&&m.uid==i.sellerId,r=rating(i.sellerId),sold=S.items.filter(x=>x.sellerId==i.sellerId&&x.status=='Terjual').length;
+  const url=encodeURIComponent(location.href.split('#')[0]),tx=encodeURIComponent(`${i.title} – ${rp(i.price)} (${i.status}) di TitipJual`);
+  modal(`${i.img?`<img class="big" src="${i.img}">`:`<div class="im" style="border-radius:10px">${CATS[i.cat]?.i}</div>`}
+  <div class="pr" style="font-size:24px;margin-top:8px">${rp(i.price)}</div><h3 style="margin:4px 0">${esc(i.title)}</h3>
+  <div><span class="tag ${i.status=='Tersedia'?'ok':'no'}">${i.status}</span><span class="tag">${esc(i.cond)}</span><span class="tag">${esc(i.cat)}</span></div>
+  <p>${esc(i.desc)||'<i>Tanpa deskripsi</i>'}</p><p>📍 ${esc(i.loc)} ${i.fak?'· '+esc(i.fak):''} · ${ago(i.ts)}</p>
+  <div class="box" style="background:var(--bg)">Penjual: <b>${esc(i.sellerName)}</b> ${badge(i.sellerId)}<br><small>${r?`★ ${r.avg} (${r.n} ulasan)`:'Belum ada ulasan'} · ${sold} barang terjual</small></div>
+  <div class="row">${own?`<button class="btn" onclick="A.close();A.toggle('${i.id}')">${i.status=='Tersedia'?'Tandai Terjual':'Tandai Tersedia'}</button><button class="btn g" onclick="A.promo('${i.id}')">⭐ Sorotkan</button>`
+  :i.status=='Tersedia'?`<button class="btn" onclick="A.chat('${i.id}')">💬 Chat / Tawar</button><button class="btn" onclick="A.checkout('${i.id}')">Beli</button>`:'<b>Barang ini sudah terjual.</b>'}
+  ${own?'':`<button class="btn g" onclick="A.report('${i.id}','')">🚩 Laporkan</button>`}</div>
+  <div class="row"><small>Bagikan:</small><a class="btn s g" target="_blank" href="https://wa.me/?text=${tx}%20${url}">WhatsApp</a><a class="btn s g" target="_blank" href="https://t.me/share/url?url=${url}&text=${tx}">Telegram</a><button class="btn s g" onclick="A.copy('${i.id}')">Instagram/TikTok (salin caption)</button></div>
+  ${S.reviews.filter(x=>x.sellerId==i.sellerId).slice(-3).map(x=>`<div class="mut">${stars(x.rating)} “${esc(x.text)}” — ${esc(x.fromName)}</div>`).join('')}`)},
+ copy(id){const i=S.items.find(x=>x.id==id);navigator.clipboard.writeText(`🛍 ${i.title} – ${rp(i.price)} (${i.cond}) 📍${i.loc}\nCek di TitipJual: ${location.href.split('#')[0]} #TitipJual #BarangBekasKampus`);toast('Caption disalin, tempel di Instagram/TikTok.')},
+ /* --- chat --- */
+ chat(itemId,buyerId){if(!need(false))return;const i=S.items.find(x=>x.id==itemId);buyerId=buyerId||S.me.uid;if(buyerId==i.sellerId)return toast('Ini barangmu sendiri.');
+  S.chat={itemId,buyerId};
+  modal(`<h3>💬 ${esc(i.title)}</h3><div id="chatbox"></div><div class="row"><input id="ct" placeholder="Tanya kondisi barang…" style="flex:1" onkeydown="if(event.key=='Enter')A.send('txt')"><button class="btn" onclick="A.send('txt')">Kirim</button></div>
+  <div class="row"><input id="co" type="number" placeholder="Tawaran Rp" style="width:130px"><button class="btn s g" onclick="A.send('offer')">💰 Tawar</button>
+  <select id="cm" style="width:150px">${MEET.map(x=>`<option>${x}</option>`).join('')}</select><button class="btn s g" onclick="A.send('meet')">📍 Usul Titik Temu</button></div>`);renderChat()},
+ async send(k){
+  const {itemId,buyerId}=S.chat,i=S.items.find(x=>x.id==itemId);let tx=k=='txt'?val('ct').trim():k=='offer'?'💰 Tawaran: '+rp(val('co')):'📍 Usul titik temu COD: '+val('cm');
+  if(!tx||(k=='offer'&&!+val('co')))return;
+  await add('messages',{thread:itemId+'_'+buyerId,itemId,itemTitle:i.title,sellerId:i.sellerId,buyerId,buyerName:U(buyerId).name||'Pembeli',from:S.me.uid,fromName:S.me.name,text:tx,ts:Date.now()});
+  if($('#ct'))$('#ct').value=''},
+ /* --- beli --- */
+ checkout(id){if(!need())return;const i=S.items.find(x=>x.id==id);if(i.sellerId==S.me.uid)return;
+  modal(`<div class="f"><h3>Beli: ${esc(i.title)}</h3><table><tr><td>Harga barang</td><td>${rp(i.price)}</td></tr><tr><td>Biaya layanan</td><td>${rp(BIAYA_ADMIN)}</td></tr><tr><th>Total</th><th>${rp(i.price+BIAYA_ADMIN)}</th></tr></table>
+  <small>Komisi ${KOMISI*100}% (${rp(Math.round(i.price*KOMISI))}) dipotong dari hasil penjual.</small>
+  <p><label><input type="radio" name="pm" value="COD" checked onchange="$('#cd').style.display='block'" style="width:auto"> COD di area kampus</label><br><label><input type="radio" name="pm" value="Rekening Bersama" onchange="$('#cd').style.display='none'" style="width:auto"> Rekening Bersama via Payment Gateway (dana ditahan sampai barang diterima — simulasi)</label></p>
+  <div id="cd"><select id="mp">${[i.loc,...MEET].map(x=>`<option>${esc(x)}</option>`).join('')}</select></div><button class="btn" onclick="A.order('${id}')">Buat Pesanan</button></div>`)},
+ async order(id){const i=S.items.find(x=>x.id==id),cod=document.querySelector('[name=pm]:checked').value=='COD';
+  await add('orders',{itemId:id,title:i.title,price:i.price,sellerId:i.sellerId,buyerId:S.me.uid,buyerName:S.me.name,method:cod?'COD':'Rekening Bersama',meet:cod?val('mp'):'',fee:BIAYA_ADMIN,komisi:Math.round(i.price*KOMISI),status:'Menunggu Konfirmasi',ts:Date.now()});
+  A.close();S.page='akun';S.tab='pesanan';render();toast('Pesanan dibuat. Menunggu konfirmasi penjual.')},
+ async finish(o){await upd('orders',o.id,{status:'Selesai'});await add('revenue',{type:'Komisi',amount:o.komisi,ref:o.id,ts:Date.now()});await add('revenue',{type:'Biaya Layanan',amount:o.fee,ref:o.id,ts:Date.now()})},
+ async confirm(id){const o=S.orders.find(x=>x.id==id),i=S.items.find(x=>x.id==o.itemId);
+  if(i.status!='Terjual'){await logStatus(i,'Terjual');await upd('items',i.id,{status:'Terjual',soldAt:Date.now(),buyerId:o.buyerId})}
+  for(const x of S.orders.filter(x=>x.itemId==o.itemId&&x.id!=id&&x.status=='Menunggu Konfirmasi'))await upd('orders',x.id,{status:'Dibatalkan'});
+  if(o.method=='COD')await A.finish(o);else await upd('orders',id,{status:'Dana Ditahan'});toast('Barang berstatus Terjual.')},
+ async received(id){await A.finish(S.orders.find(x=>x.id==id));toast('Transaksi selesai. Silakan beri ulasan.')},
+ async cancel(id){await upd('orders',id,{status:'Dibatalkan'})},
+ /* --- ulasan & sengketa --- */
+ rev(id){modal(`<div class="f"><h3>Beri Ulasan Penjual</h3><select id="rr">${[5,4,3,2,1].map(n=>`<option value="${n}">${stars(n)}</option>`).join('')}</select><textarea id="rx2" rows="3" placeholder="Ceritakan pengalamanmu…"></textarea><button class="btn" onclick="A.doRev('${id}')">Kirim</button></div>`)},
+ async doRev(id){const o=S.orders.find(x=>x.id==id);await add('reviews',{orderId:id,itemId:o.itemId,sellerId:o.sellerId,from:S.me.uid,fromName:S.me.name,rating:+val('rr'),text:val('rx2'),ts:Date.now()});A.close();toast('Terima kasih atas ulasanmu!')},
+ report(itemId,orderId){if(!need(false))return;modal(`<div class="f"><h3>Laporkan / Ajukan Sengketa</h3><select id="rt"><option>Kondisi barang tidak sesuai</option><option>Dugaan penipuan</option><option>Kendala transaksi/pembayaran</option><option>Lainnya</option></select><textarea id="rx" rows="3" placeholder="Jelaskan masalahnya…"></textarea><button class="btn" onclick="A.sendReport('${itemId}','${orderId}')">Kirim</button></div>`)},
+ async sendReport(itemId,orderId){if(!need(false))return;const t=val('rx').trim();if(!t)return toast('Jelaskan masalahnya.');
+  await add('reports',{itemId,orderId,from:S.me.uid,fromName:S.me.name,type:val('rt'),text:t,status:'Baru',ts:Date.now()});A.close();if($('#rx'))$('#rx').value='';toast('Pengaduan terkirim. Admin akan menindaklanjuti.')},
+ /* --- admin --- */
+ hide(id,v){upd('items',id,{hidden:v})},verify(id){put('users',id,{ok:true})},
+ answer(id){const r=prompt('Tanggapan admin:');if(r)upd('reports',id,{reply:r,status:'Selesai'})}
+};
+window.A=A;window.$=$;
+
+function renderChat(){
+ const e=$('#chatbox');if(!e||!S.chat)return;const t=S.chat.itemId+'_'+S.chat.buyerId;
+ e.innerHTML=S.messages.filter(x=>x.thread==t).sort((a,b)=>a.ts-b.ts).map(x=>`<div class="msg ${x.from==S.me.uid?'me':''}"><small>${esc(x.fromName)}</small><br>${esc(x.text)}</div>`).join('')||'<small>Mulai percakapan: tanyakan kondisi, tawar harga, atur titik temu.</small>';
+ e.scrollTop=e.scrollHeight;
+}
+
+/* ================= START ================= */
+let pend=0;const rr=()=>{cancelAnimationFrame(pend);pend=requestAnimationFrame(render)};
+['items','orders','reviews','reports','logs','users','messages','revenue'].forEach(c=>sub(c,d=>{S[c]=d;rr()}));
+auth.on(x=>{S.fb=x;if(x&&x.verified)put('users',x.uid,{ok:true});rr()});
+render();
+</script>
+</body>
+</html>
